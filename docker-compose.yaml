@@ -4,6 +4,7 @@ services:
     build:
       context: https://github.com/ace-step/ACE-Step.git
       dockerfile: Dockerfile
+    image: ace-stop:pascal4
     container_name: *name
     hostname: *name
     stop_grace_period: 2s

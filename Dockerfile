@@ -1,4 +1,4 @@
-FROM nvidia/cuda:12.6.0-runtime-ubuntu22.04 AS base
+FROM nvidia/cuda:12.1.1-runtime-ubuntu22.04 AS base
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -34,10 +34,18 @@ WORKDIR /app
 # Clone the repository
 RUN git clone https://github.com/ace-step/ACE-Step.git .
 
-# Install specific PyTorch version compatible with CUDA 12.6
+# Copy local requirements.txt (with fixed versions) over the cloned one
+COPY requirements.txt /app/requirements.txt
+
+# Install specific PyTorch version compatible with CUDA 12.1
 RUN pip3 install --no-cache-dir --upgrade pip && \
-    pip3 install --no-cache-dir hf_transfer peft && \
-    pip3 install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu126
+    pip3 install --no-cache-dir hf_transfer && \
+    pip3 install --no-cache-dir -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
+
+# Patch diffusers to handle missing torch.xpu in PyTorch 2.1.2
+COPY fix_docker_patch.sh /app/fix_docker_patch.sh
+RUN chmod +x /app/fix_docker_patch.sh && /app/fix_docker_patch.sh
+
 RUN pip3 install --no-cache-dir .
 
 # Ensure target directories for volumes exist and have correct initial ownership
